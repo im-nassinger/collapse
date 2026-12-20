@@ -4,8 +4,6 @@ Wave function collapse for tile maps, in plain TypeScript with no dependencies. 
 
 [Live demo](https://nassinger.com/#lab) | [npm](https://www.npmjs.com/package/@nassinger/collapse)
 
-> Status: in development. The API below is the plan and may change before 1.0.
-
 ## Install
 
 ```sh
@@ -15,17 +13,18 @@ npm install @nassinger/collapse
 ## Quick start
 
 ```ts
-import { Solver, dungeonTiles } from '@nassinger/collapse';
+import { Solver, dungeonTiles, toRows } from '@nassinger/collapse';
 
-const solver = new Solver({ width: 24, height: 16, tiles: dungeonTiles, seed: 42 });
+const solver = new Solver({ width: 12, height: 8, tiles: dungeonTiles, seed: 42, border: '#' });
 
 // All at once
-const map = solver.run(); // number[][] of tile ids
+const map = solver.run(); // rows of indices into solver.tiles
+const rows = toRows(map, solver.tiles); // ['#########', '#...#.#.#', ...]
 
 // Or one cell per frame, for an animation
 function frame() {
   if (!solver.done) solver.step();
-  draw(solver.cells); // each cell: its tile, or the list of tiles still possible
+  draw(solver.cells); // each cell: the tiles it could still become
   requestAnimationFrame(frame);
 }
 frame();
@@ -33,34 +32,58 @@ frame();
 
 ## Defining tiles
 
-Each tile lists a socket for each of its four edges. Two tiles can sit next to each other when the touching edges have the same socket.
+A tile is a small square picture, one string per row. Two tiles fit side by side when the edges that touch are the same.
 
 ```ts
 const tiles = [
-  { id: 'floor',    edges: ['open', 'open', 'open', 'open'], weight: 4 },
-  { id: 'wall',     edges: ['wall', 'wall', 'wall', 'wall'], weight: 2 },
-  { id: 'corridor', edges: ['wall', 'open', 'wall', 'open'], rotate: true },
+  { id: 'rock',     weight: 5,               pattern: ['###', '###', '###'] },
+  { id: 'corridor', weight: 2, rotate: true, pattern: ['#.#', '#.#', '#.#'] },
+  { id: 'bend',     weight: 1, rotate: true, pattern: ['#.#', '#..', '###'] },
 ];
 ```
 
-`rotate: true` adds the 90, 180 and 270 degree versions of a tile for you.
+- `weight` makes a tile more or less likely (default 1).
+- `rotate: true` adds the 90, 180 and 270 degree versions. Each gets the full weight. Rotations that look the same are added once.
+- Any characters work. `#` and `.` are what [@nassinger/raycaster](https://github.com/im-nassinger/raycaster) reads as wall and floor.
+
+`dungeonTiles` is a ready set: rock, corridors, bends, forks, crossings, and rectangular rooms with walls, corners and doors.
+
+## Walking the map in the raycaster
+
+```ts
+import { GridMap } from '@nassinger/raycaster';
+
+const map = GridMap.fromStrings(toRows(solver.run(), solver.tiles));
+```
 
 ## API
 
 | Call | What it does |
 | --- | --- |
-| `new Solver({ width, height, tiles, seed })` | Sets up a grid where every cell can still be any tile. |
-| `solver.step()` | Collapses one cell and spreads the result to its neighbors. |
+| `new Solver({ width, height, tiles, seed?, border? })` | Sets up a grid where every cell can still be any tile. `border: '#'` keeps the outside edge closed. |
+| `solver.step()` | Settles one cell and removes options from its neighbors. |
 | `solver.run()` | Steps until finished and returns the map. |
-| `solver.done`, `solver.cells` | State you can read to draw progress. |
-| `toGridMap(map)` | Turns a dungeon into walls and floor for [@nassinger/raycaster](https://github.com/im-nassinger/raycaster). |
+| `solver.map()` | The map so far. Unsettled cells are -1. |
+| `solver.cells` | For each cell, the indices into `solver.tiles` it could still become. |
+| `solver.done`, `solver.restarts`, `solver.lastCollapsed` | State you can read to draw progress. |
+| `solver.tiles` | Every placeable tile (rotations included), with its `id`, `pattern`, `weight` and `edges`. |
+| `toRows(map, tiles)` | The map as text rows. Neighbors share their touching edge, so 3 x 3 tiles take 2 rows and columns each, plus one. |
+| `expandTiles(tiles)` | The rotation step on its own. |
 
 ## How it works
 
 1. **Start open.** Every cell keeps a list of tiles it could still become.
 2. **Collapse.** Pick the cell with the fewest options left, and choose one of its tiles at random (weighted).
 3. **Propagate.** Remove options from the neighbors that no longer fit, and keep spreading while anything changes.
-4. **Repeat** until every cell has one tile. If a cell ends up with no options, start over with the next seed. That is simpler than backtracking and works well on small maps.
+4. **Repeat** until every cell has one tile. If a cell ends up with no options, start over. That is simpler than backtracking and works well on small maps.
+
+The same seed always builds the same map.
+
+Not guaranteed: that every part of the map is reachable. A room can come out with no door.
+
+## Demo
+
+`npm run demo` opens the demo page on port 8094: the map builds cell by cell, with three tile sets (Dungeon, Halls, Maze). Tap to build a new map.
 
 ## License
 
