@@ -1,5 +1,5 @@
 {
-  "name": "@nassinger/wfc",
+  "name": "@nassinger/collapse",
   "version": "0.0.0",
   "description": "Wave function collapse for tile maps. Generates dungeons step by step.",
   "type": "module",
@@ -30,7 +30,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/im-nassinger/wfc.git"
+    "url": "git+https://github.com/im-nassinger/collapse.git"
   },
   "devDependencies": {
     "typescript": "^5.6.0"

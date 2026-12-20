@@ -1,21 +1,21 @@
-# @nassinger/wfc
+# @nassinger/collapse
 
 Wave function collapse for tile maps, in plain TypeScript with no dependencies. Give it a set of tiles and which edges fit together, and it fills a grid with a map that follows those rules. It can run one step at a time, so you can watch the map build itself.
 
-[Live demo](https://nassinger.com/#lab) | [npm](https://www.npmjs.com/package/@nassinger/wfc)
+[Live demo](https://nassinger.com/#lab) | [npm](https://www.npmjs.com/package/@nassinger/collapse)
 
 > Status: in development. The API below is the plan and may change before 1.0.
 
 ## Install
 
 ```sh
-npm install @nassinger/wfc
+npm install @nassinger/collapse
 ```
 
 ## Quick start
 
 ```ts
-import { Solver, dungeonTiles } from '@nassinger/wfc';
+import { Solver, dungeonTiles } from '@nassinger/collapse';
 
 const solver = new Solver({ width: 24, height: 16, tiles: dungeonTiles, seed: 42 });
 
