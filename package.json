@@ -1,0 +1,38 @@
+{
+  "name": "@nassinger/wfc",
+  "version": "0.0.0",
+  "description": "Wave function collapse for tile maps. Generates dungeons step by step.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "wave-function-collapse",
+    "wfc",
+    "procedural-generation",
+    "dungeon",
+    "tiles"
+  ],
+  "author": "Gabriel Nassinger",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/im-nassinger/wfc.git"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
