@@ -48,6 +48,8 @@ const tiles = [
 
 `dungeonTiles` is a ready set: rock, corridors, bends, forks, crossings, and rectangular rooms with walls, corners and doors.
 
+`circuitTiles` is a circuit board: `=` traces with bends, tees and crossings, `o` vias where a trace ends, and `C` chips of any size with pins on their edges. Use `border: '.'` so no trace runs off the board.
+
 ## Walking the map in the raycaster
 
 ```ts
@@ -69,6 +71,7 @@ const map = GridMap.fromStrings(toRows(solver.run(), solver.tiles));
 | `solver.tiles` | Every placeable tile (rotations included), with its `id`, `pattern`, `weight` and `edges`. |
 | `toRows(map, tiles)` | The map as text rows. Neighbors share their touching edge, so 3 x 3 tiles take 2 rows and columns each, plus one. |
 | `expandTiles(tiles)` | The rotation step on its own. |
+| `dungeonTiles`, `circuitTiles` | Ready tile sets. |
 
 ## How it works
 
@@ -83,7 +86,7 @@ Not guaranteed: that every part of the map is reachable. A room can come out wit
 
 ## Demo
 
-`npm run demo` opens the demo page on port 8094: the map builds cell by cell, with three tile sets (Dungeon, Halls, Maze). Tap to build a new map.
+`npm run demo` opens the demo page on port 8094: the map builds cell by cell, with four tile sets (Dungeon, Halls, Maze, Circuit). Tap to build a new map.
 
 ## License
 

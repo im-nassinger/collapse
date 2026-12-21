@@ -5,3 +5,4 @@ export type { TileVariant } from './TileVariant.ts';
 export { expandTiles } from './expandTiles.ts';
 export { toRows } from './toRows.ts';
 export { dungeonTiles } from './dungeonTiles.ts';
+export { circuitTiles } from './circuitTiles.ts';

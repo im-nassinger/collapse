@@ -25,7 +25,7 @@ function createSolver() {
     const width = Math.max(4, Math.floor(canvas.clientWidth / TARGET_CELL_SIZE));
     const height = Math.max(4, Math.floor(canvas.clientHeight / TARGET_CELL_SIZE));
 
-    return new Solver({ width, height, tiles: currentSet.tiles, seed, border: '#' });
+    return new Solver({ width, height, tiles: currentSet.tiles, seed, border: currentSet.border });
 }
 
 function rebuild() {
@@ -109,7 +109,7 @@ function frame(now: number) {
     }
 
     context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-    drawSolver(context, solver, layout, flash);
+    drawSolver(context, solver, currentSet, layout, flash);
 
     const settled = solver.cells.filter(cellOptions => cellOptions.length === 1).length;
     statsLine.textContent = `seed ${seed}, ${settled} of ${solver.cells.length} cells settled, ${solver.tiles.length} tiles, ${solver.restarts} restarts`;
